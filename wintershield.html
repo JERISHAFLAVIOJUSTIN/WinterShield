@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WinterShield | Secure Winter Aid</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#081321;color:#e8f1fa;font-family:Arial,sans-serif}
+header{padding:22px 5%;background:#101f32;border-bottom:1px solid #263d52;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:24px;font-weight:bold;color:#55d6c2}
+.logo span{color:white}
+select,input,button{padding:11px;border-radius:8px;border:1px solid #344b60;background:#14283c;color:white}
+button{background:#0e9f91;border:0;font-weight:bold;cursor:pointer}
+button:hover{background:#087f75}
+.danger{background:#c34c5b}
+.secondary{background:#344b60}
+main{max-width:1200px;margin:auto;padding:28px 5%}
+.hero{padding:28px;border-radius:16px;background:linear-gradient(120deg,#123c4a,#14283c);margin-bottom:24px}
+.hero h1{font-size:32px;margin:0 0 10px}
+.hero p{color:#c2d6e6;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px;margin:20px 0}
+.stat,.panel{background:#101f32;border:1px solid #263d52;border-radius:13px;padding:20px}
+.stat small{color:#9bb0c3}
+.stat h2{font-size:28px;color:#55d6c2;margin:12px 0 0}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{margin-bottom:18px}
+.panel h2{font-size:19px;margin-top:0}
+input,select{width:100%;margin:6px 0 12px}
+label{font-size:13px;color:#a9c0d2}
+button.full{width:100%;margin-top:8px}
+.item{padding:13px;margin:10px 0;background:#172b40;border-radius:9px;border-left:3px solid #55d6c2}
+.item p{color:#b8c9d8;font-size:13px;line-height:1.5}
+.tag{font-size:11px;padding:5px 8px;border-radius:20px;background:#29475b;color:#8fe8d8}
+.pending{border-left-color:#e8b45d}
+.approved{border-left-color:#55d6c2}
+.rejected{border-left-color:#e66c78}
+.delivered{border-left-color:#7aa9f7}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.actions button{font-size:12px;padding:8px}
+.log{font-family:monospace;font-size:12px;color:#9db6c9;border-bottom:1px solid #263d52;padding:9px 0;overflow-wrap:anywhere}
+.notice{padding:12px;border-radius:8px;background:#183b3b;color:#8fe8d8;font-size:13px;margin:12px 0}
+footer{text-align:center;color:#71889c;padding:25px;font-size:12px}
+.hidden{display:none}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.hero h1{font-size:25px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">❄ Winter<span>Shield</span></div>
+ <div>
+  <label for="role">DEMO ROLE</label>
+  <select id="role" onchange="render()">
+   <option>Admin</option>
+   <option>Donor</option>
+   <option>Shelter</option>
+   <option>Volunteer</option>
+  </select>
+ </div>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>Secure Winter Aid Distribution</h1>
+  <p>Connecting donors, shelters and volunteers to deliver winter essentials to people in need. Transparent donations. Verified requests. Accountable deliveries.</p>
+  <span class="tag">SECURITY-FIRST COMMUNITY PLATFORM</span>
+ </section>
+
+ <div class="stats">
+  <div class="stat"><small>Total Donations</small><h2 id="donations">0</h2></div>
+  <div class="stat"><small>Requests</small><h2 id="requests">0</h2></div>
+  <div class="stat"><small>Approved</small><h2 id="approved">0</h2></div>
+  <div class="stat"><small>Delivered</small><h2 id="delivered">0</h2></div>
+ </div>
+
+ <div class="notice" id="roleNotice">Demo mode: Admin access selected.</div>
+
+ <div class="layout">
+  <section class="panel" id="donationPanel">
+   <h2>🎁 Register a Donation</h2>
+   <label>Donor name</label>
+   <input id="donor" placeholder="Enter donor name">
+   <label>Item</label>
+   <select id="donationItem">
+    <option>Blankets</option><option>Jackets</option>
+    <option>Winter Kits</option><option>Gloves</option>
+   </select>
+   <label>Quantity</label>
+   <input id="donationQty" type="number" min="1" placeholder="Enter quantity">
+   <button class="full" onclick="addDonation()">Add Donation</button>
+  </section>
+
+  <section class="panel" id="requestPanel">
+   <h2>🏠 Submit Shelter Request</h2>
+   <label>Shelter name</label>
+   <input id="shelter" placeholder="Enter shelter name">
+   <label>Required item</label>
+   <select id="requestItem">
+    <option>Blankets</option><option>Jackets</option>
+    <option>Winter Kits</option><option>Gloves</option>
+   </select>
+   <label>Quantity</label>
+   <input id="requestQty" type="number" min="1" placeholder="Enter quantity">
+   <label>Urgency</label>
+   <select id="urgency">
+    <option>High</option><option>Medium</option><option>Low</option>
+   </select>
+   <button class="full" onclick="addRequest()">Submit Request</button>
+  </section>
+ </div>
+
+ <section class="panel">
+  <h2>📦 Donation Inventory</h2>
+  <div id="inventory"></div>
+ </section>
+
+ <section class="panel">
+  <h2>📋 Shelter Request Management</h2>
+  <div id="requestList"></div>
+ </section>
+
+ <section class="panel">
+  <h2>🚚 Volunteer Delivery Board</h2>
+  <div id="deliveryList"></div>
+ </section>
+
+ <section class="panel">
+  <h2>🛡 Security Monitoring Centre</h2>
+  <p style="color:#9bb0c3;font-size:13px">Demo security checks: role restrictions, duplicate request detection, input validation and action logging.</p>
+  <div id="securityStatus"></div>
+ </section>
+
+ <section class="panel">
+  <h2>📜 Security Audit Trail</h2>
+  <button class="secondary" onclick="exportLogs()">Export Audit Log CSV</button>
+  <button class="danger" onclick="resetData()">Reset Demo</button>
+  <div id="audit"></div>
+ </section>
+</main>
+
+<footer>WinterShield © 2026 | Hackathon Prototype | Demo data stored in this browser</footer>
+
+<script>
+let donations=[
+ {name:"Community Donor",item:"Blankets",qty:25},
+ {name:"Winter Care Group",item:"Jackets",qty:12}
+];
+
+let requests=[
+ {id:1,shelter:"Hope Shelter",item:"Blankets",qty:15,urgency:"High",status:"Pending",volunteer:""},
+ {id:2,shelter:"Care Home",item:"Jackets",qty:8,urgency:"Medium",status:"Approved",volunteer:""}
+];
+
+let logs=[];
+let nextId=3;
+
+function record(action){
+ logs.unshift(new Date().toLocaleString()+" | "+action);
+ render();
+}
+
+function role(){
+ return document.getElementById("role").value;
+}
+
+function addDonation(){
+ if(!["Admin","Donor"].includes(role())){
+  record("BLOCKED: Unauthorized donation creation by "+role());
+  return;
+ }
+ let name=document.getElementById("donor").value.trim();
+ let item=document.getElementById("donationItem").value;
+ let qty=Number(document.getElementById("donationQty").value);
+
+ if(!name||!Number.isInteger(qty)||qty<1||qty>10000){
+  alert("Enter a valid donor name and quantity.");
+  return;
+ }
+
+ donations.push({name,item,qty});
+ document.getElementById("donor").value="";
+ document.getElementById("donationQty").value="";
+ record("Donation registered: "+item+", quantity "+qty);
+}
+
+function addRequest(){
+ if(!["Admin","Shelter"].includes(role())){
+  record("BLOCKED: Unauthorized shelter request by "+role());
+  return;
+ }
+ let name=document.getElementById("shelter").value.trim();
+ let item=document.getElementById("requestItem").value;
+ let qty=Number(document.getElementById("requestQty").value);
+ let urgency=document.getElementById("urgency").value;
+
+ if(!name||!Number.isInteger(qty)||qty<1||qty>10000){
+  alert("Enter a valid shelter name and quantity.");
+  return;
+ }
+
+ let duplicate=requests.some(r=>
+  r.shelter.toLowerCase()===name.toLowerCase()&&
+  r.item===item&&r.status==="Pending"
+ );
+
+ if(duplicate){
+  record("BLOCKED: Duplicate pending request detected for "+name);
+  alert("Duplicate pending request detected!");
+  return;
+ }
+
+ requests.push({id:nextId++,shelter:name,item,qty,urgency,status:"Pending",volunteer:""});
+ document.getElementById("shelter").value="";
+ document.getElementById("requestQty").value="";
+ record("New shelter request submitted by "+name);
+}
+
+function updateRequest(id,status){
+ if(role()!=="Admin"){
+  record("BLOCKED: "+role()+" attempted admin approval action");
+  alert("Only Admin can approve or reject requests in this demo.");
+  return;
+ }
+ let r=requests.find(x=>x.id===id);
+ if(!r||r.status!=="Pending")return;
+ r.status=status;
+ record("Admin changed request #"+id+" to "+status);
+}
+
+function claimRequest(id){
+ if(role()!=="Volunteer"){
+  record("BLOCKED: Unauthorized delivery claim attempt by "+role());
+  alert("Switch to Volunteer role to claim deliveries.");
+  return;
+ }
+ let r=requests.find(x=>x.id===id);
+ if(!r||r.status!=="Approved")return;
+ r.status="In Progress";
+ r.volunteer="Volunteer";
+ record("Volunteer claimed request #"+id);
+}
+
+function completeRequest(id){
+ if(role()!=="Volunteer"){
+  record("BLOCKED: Unauthorized delivery completion attempt");
+  alert("Only Volunteer can mark a delivery complete.");
+  return;
+ }
+ let r=requests.find(x=>x.id===id);
+ if(!r||r.status!=="In Progress")return;
+ r.status="Delivered";
+ record("Delivery completed for request #"+id);
+}
+
+function render(){
+ let current=role();
+ document.getElementById("roleNotice").textContent=
+ "Current demo role: "+current+". Available actions are controlled by role checks.";
+
+ document.getElementById("donationPanel").classList.toggle("hidden",
+ !["Admin","Donor"].includes(current));
+ document.getElementById("requestPanel").classList.toggle("hidden",
+ !["Admin","Shelter"].includes(current));
+
+ document.getElementById("donations").textContent=
+ donations.reduce((sum,d)=>sum+d.qty,0);
+ document.getElementById("requests").textContent=requests.length;
+ document.getElementById("approved").textContent=
+ requests.filter(r=>["Approved","In Progress","Delivered"].includes(r.status)).length;
+ document.getElementById("delivered").textContent=
+ requests.filter(r=>r.status==="Delivered").length;
+
+ document.getElementById("inventory").innerHTML=donations.map(d=>
+ `<div class="item"><b>${safe(d.item)}</b> — ${d.qty} units
+ <p>Donor: ${safe(d.name)}</p></div>`).join("")||"No donations yet.";
+
+ let sorted=[...requests].sort((a,b)=>
+ ({High:0,Medium:1,Low:2}[a.urgency]-{High:0,Medium:1,Low:2}[b.urgency]));
+
+ document.getElementById("requestList").innerHTML=sorted.map(r=>
+ `<div class="item ${statusClass(r.status)}">
+ <b>#${r.id} — ${safe(r.shelter)}</b>
+ <p>Item: ${safe(r.item)} | Quantity: ${r.qty}<br>
+ Urgency: ${r.urgency} | Status: ${r.status}</p>
+ <div class="actions">
+ ${r.status==="Pending"&&current==="Admin"?
+ `<button onclick="updateRequest(${r.id,'Approved'})">Approve</button>
+ <button class="danger" onclick="updateRequest(${r.id,'Rejected'})">Reject</button>`:""}
+ </div></div>`).join("")||"No requests.";
+
+ let available=requests.filter(r=>["Approved","In Progress"].includes(r.status));
+ document.getElementById("deliveryList").innerHTML=available.map(r=>
+ `<div class="item ${statusClass(r.status)}">
+ <b>${safe(r.shelter)}</b>
+ <p>${safe(r.item)} — ${r.qty} units | ${r.status}</p>
+ <div class="actions">
+ ${r.status==="Approved"&&current==="Volunteer"?
+ `<button onclick="claimRequest(${r.id})">Claim Delivery</button>`:""}
+ ${r.status==="In Progress"&&current==="Volunteer"?
+ `<button onclick="completeRequest(${r.id})">Mark Delivered</button>`:""}
+ </div></div>`).join("")||"No deliveries available.";
+
+ document.getElementById("securityStatus").innerHTML=
+ `<div class="item approved">✓ Role-based action checks enabled</div>
+ <div class="item approved">✓ Duplicate pending request detection enabled</div>
+ <div class="item approved">✓ Input validation enabled</div>
+ <div class="item pending">! Demo login is simulated; this is not production authentication.</div>
+ <div class="item pending">! Browser-side checks can be bypassed; server-side security is required in production.</div>`;
+
+ document.getElementById("audit").innerHTML=logs.slice(0,30).map(x=>
+ `<div class="log">${safe(x)}</div>`).join("")||"No activity recorded yet.";
+}
+
+function statusClass(s){
+ if(s==="Pending")return "pending";
+ if(s==="Rejected")return "rejected";
+ if(s==="Delivered")return "delivered";
+ return "approved";
+}
+
+function safe(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function exportLogs(){
+ let csv="Audit Log\n"+logs.map(x=>'"'+x.replace(/"/g,'""')+'"').join("\n");
+ let blob=new Blob([csv],{type:"text/csv"});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");
+ a.href=url;a.download="wintershield-audit.csv";a.click();
+ URL.revokeObjectURL(url);
+}
+
+function resetData(){
+ if(!confirm("Reset all demo data?"))return;
+ donations=[];
+ requests=[];
+ logs=[];
+ nextId=1;
+ render();
+}
+
+render();
+</script>
+</body>
+</html>
